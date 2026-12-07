@@ -18,11 +18,11 @@ pick once input is steady again.
 **Web prototype:** https://quicktalk-glasses.vercel.app
 
 It asks for a passcode, which is shared separately. The page has the partner's phone on one
-side and a simulated glasses display on the other.
+simulated glasses display.
 
-1. Choose the greeting preset (or type or speak a line). Four replies appear on the glasses.
+1. Allow the microphone, then say "Hi Luke, how are you?". Four replies appear on the glasses.
 2. Press an arrow key to highlight a reply, then Enter to pinch. The reply is spoken.
-3. Choose the interview preset, then press **Fidget**. The pick is held and nothing is spoken.
+3. Say "Why do you want this job?", then press **Fidget**. The pick is held and nothing is spoken.
    "What the guard saw" shows the gesture trace and the reason.
 4. Wait a moment, then make one steady pick. It is spoken.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { lock } from "@/lib/client/api";
 import { Session } from "@/lib/client/session";
@@ -8,8 +8,7 @@ import { Session } from "@/lib/client/session";
 import { Controls } from "./Controls";
 import { GuardPanel } from "./GuardPanel";
 import { Hud, statusLabel } from "./Hud";
-import { PartnerPane } from "./PartnerPane";
-import { PersonaEditor } from "./PersonaEditor";
+import { Listener } from "./Listener";
 import { Unlock } from "./Unlock";
 
 const SWIPE_KEYS: Record<string, "up" | "right" | "down" | "left"> = {
@@ -28,7 +27,6 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
   const [session] = useState(() => new Session());
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const [unlocked, setUnlocked] = useState(initialUnlocked);
-  const wearer = useRef<HTMLDivElement>(null);
   const show = unlocked && !state.locked;
 
   useEffect(() => {
@@ -64,9 +62,6 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [session, show]);
 
-  // After the partner speaks, move focus to the wearer's side so keys go to the glasses.
-  const focusWearer = useCallback(() => wearer.current?.focus(), []);
-
   if (!show) {
     return (
       <Unlock
@@ -83,7 +78,7 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
       <header className="app-header">
         <div>
           <h1>QuickTalk Glasses</h1>
-          <p className="muted small">Prototype. The partner speaks, the wearer picks a reply, the phone says it.</p>
+          <p className="muted small">Prototype. Speak to the wearer, pick a reply on the glasses, and it is said aloud.</p>
         </div>
         <button
           type="button"
@@ -97,13 +92,9 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
       </header>
 
       <main className="layout">
-        <div className="col col-partner">
-          <PartnerPane session={session} state={state} onSaid={focusWearer} />
-          <PersonaEditor session={session} state={state} />
-        </div>
-
-        <div className="col col-wearer" ref={wearer} tabIndex={-1} aria-label="Wearer: glasses display and input">
+        <div className="col col-wearer" aria-label="Wearer: glasses display and input">
           <Hud state={state} />
+          <Listener session={session} state={state} />
           {state.error && (
             <p className="problem banner" role="alert">
               {state.error}{" "}

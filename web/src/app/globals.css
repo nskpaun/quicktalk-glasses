@@ -209,7 +209,7 @@ label {
 
 @media (min-width: 1040px) {
   .layout {
-    grid-template-columns: minmax(270px, 360px) minmax(380px, 520px) minmax(270px, 380px);
+    grid-template-columns: minmax(380px, 540px) 250px;
     justify-content: center;
     align-items: start;
   }
@@ -758,4 +758,70 @@ details.persona summary {
   font-size: 0.8rem;
   color: var(--muted);
   white-space: pre;
+}
+
+/* Microphone status under the glasses display */
+
+.listener {
+  min-height: 1.4rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.listener-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--speak);
+  animation: listener-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes listener-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listener-dot {
+    animation: none;
+  }
+}
+
+/* Compact guard panel */
+
+.guard {
+  padding: 0.7rem;
+  font-size: 0.85rem;
+}
+
+.guard h2 {
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+}
+
+.guard .verdict {
+  padding: 0.4rem 0.6rem;
+}
+
+.guard .verdict-word {
+  font-size: 1rem;
+}
+
+.guard .verdict-reason {
+  font-size: 0.82rem;
+}
+
+.guard .timeline {
+  margin: 0.5rem 0 0.2rem;
+}
+
+.guard details summary {
+  font-size: 0.8rem;
+  color: var(--muted);
 }

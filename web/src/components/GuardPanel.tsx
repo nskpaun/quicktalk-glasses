@@ -14,9 +14,9 @@ const SOURCES: Record<string, string> = {
 
 const ARROWS: Record<string, string> = { up: "↑", right: "→", down: "↓", left: "←", cw: "↻", ccw: "↺" };
 
-const WIDTH = 320;
-const PAD = 16;
-const ROWS = { swipe: 22, pinch: 46, other: 70 } as const;
+const WIDTH = 260;
+const PAD = 12;
+const ROWS = { swipe: 14, pinch: 30, other: 46 } as const;
 
 /** The timeline runs a little past the confirming pinch, to show input in the settle window after it. */
 const TAIL_MS = SETTLE_MS + 150;
@@ -49,11 +49,11 @@ function Timeline({ events }: { events: GestureEvent[] }) {
   const label = `${events.length} inputs around the pinch, from ${span / 1000} seconds before it: ${swipes} swipes, ${pinches} pinches, ${events.length - swipes - pinches} other. ${after} came after the pinch.`;
 
   return (
-    <svg className="timeline" viewBox={`0 0 ${WIDTH} 98`} role="img" aria-label={label}>
+    <svg className="timeline" viewBox={`0 0 ${WIDTH} 68`} role="img" aria-label={label}>
       {seconds.map((second) => (
         <g key={second}>
-          <line x1={x(second * 1000)} y1={6} x2={x(second * 1000)} y2={80} className="tick" />
-          <text x={x(second * 1000)} y={93} className="tick-label" textAnchor="middle">
+          <line x1={x(second * 1000)} y1={4} x2={x(second * 1000)} y2={54} className="tick" />
+          <text x={x(second * 1000)} y={65} className="tick-label" textAnchor="middle">
             {second === 0 ? "pinch" : `${second}s`}
           </text>
         </g>
@@ -62,7 +62,7 @@ function Timeline({ events }: { events: GestureEvent[] }) {
         const isConfirm = index === confirmIndex;
         if (event.type === "pinch") {
           return (
-            <circle key={index} cx={x(event.t)} cy={ROWS.pinch} r={isConfirm ? 6 : 4.5} className={isConfirm ? "mark-confirm" : "mark-pinch"} />
+            <circle key={index} cx={x(event.t)} cy={ROWS.pinch} r={isConfirm ? 5 : 3.5} className={isConfirm ? "mark-confirm" : "mark-pinch"} />
           );
         }
         const row = event.type === "swipe" ? ROWS.swipe : ROWS.other;
@@ -80,11 +80,11 @@ function Timeline({ events }: { events: GestureEvent[] }) {
 /** Caregiver-facing view of the guard's last decision and the input it was based on. */
 export function GuardPanel({ guard }: { guard: GuardRecord | null }) {
   return (
-    <section className="panel" aria-labelledby="guard-heading">
+    <section className="panel guard" aria-labelledby="guard-heading">
       <h2 id="guard-heading">What the guard saw</h2>
       {!guard ? (
         <p className="muted small">
-          Each pinch is checked before anything is spoken. The input from the six seconds before it, the moment after it, and the decision appear here.
+          Each pinch is checked before anything is spoken. The decision appears here.
         </p>
       ) : (
         <>
@@ -93,26 +93,16 @@ export function GuardPanel({ guard }: { guard: GuardRecord | null }) {
             <p className="verdict-reason">{guard.decision.reason}</p>
           </div>
 
-          <dl className="facts">
-            <dt>Reply picked</dt>
-            <dd>
-              <span aria-hidden="true">{guard.reply.emoji}</span> {guard.reply.text}
-            </dd>
-            <dt>Confidence</dt>
-            <dd>
-              <span className="meter" aria-hidden="true">
-                <span style={{ width: `${Math.round(guard.decision.confidence * 100)}%` }} />
-              </span>
-              {Math.round(guard.decision.confidence * 100)}%
-            </dd>
-          </dl>
-          <p className="muted small">{SOURCES[guard.source ?? ""] ?? "Decision source not reported."}</p>
-
-          <h3>Input around the pinch</h3>
           <Timeline events={guard.events} />
-          <p className="muted small legend">Top row: swipes. Middle: pinches. Bottom: back and other input.</p>
           <details>
-            <summary>Event list ({guard.events.length})</summary>
+            <summary>
+              {Math.round(guard.decision.confidence * 100)}% confident, {guard.events.length} inputs
+            </summary>
+            <p className="muted small">
+              Picked: <span aria-hidden="true">{guard.reply.emoji}</span> {guard.reply.text}
+            </p>
+            <p className="muted small">{SOURCES[guard.source ?? ""] ?? "Decision source not reported."}</p>
+            <p className="muted small">Top row: swipes. Middle: pinches. Bottom: back and other input.</p>
             <ol className="events">
               {guard.events.map((event, index) => (
                 <li key={index}>{describe(event)}</li>
