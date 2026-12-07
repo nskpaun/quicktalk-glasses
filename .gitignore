@@ -10,3 +10,4 @@ ios/build/
 DerivedData/
 .build/
 *.xcuserstate
+PASSCODE.txt

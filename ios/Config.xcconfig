@@ -1,0 +1,14 @@
+// Build settings shared by every configuration.
+//
+// The server address and passcode are not kept here. Copy Secrets.example.xcconfig
+// to Secrets.xcconfig (which git ignores) and fill it in. Without it the app
+// builds, and says on launch that it has not been set up.
+
+QUICKTALK_API_BASE_URL =
+QUICKTALK_PASSCODE =
+
+// Wearables Developer Center credentials. 0 means Developer Mode.
+META_APP_ID = 0
+META_CLIENT_TOKEN = 0
+
+#include? "Secrets.xcconfig"
