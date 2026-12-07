@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+ios/Secrets.xcconfig
+ios/*.xcodeproj/
+ios/build/
+DerivedData/
+.build/
+*.xcuserstate
