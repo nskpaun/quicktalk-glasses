@@ -17,8 +17,8 @@ pick once input is steady again.
 
 **Web prototype:** https://quicktalk-glasses.vercel.app
 
-It asks for a passcode, which is shared separately. The page has the partner's phone on one
-simulated glasses display.
+It asks for a passcode, which is shared separately. The page listens through your
+microphone as soon as it opens (Chrome or Safari) and shows a simulated glasses display.
 
 1. Allow the microphone, then say "Hi Luke, how are you?". Four replies appear on the glasses.
 2. Press an arrow key to highlight a reply, then Enter to pinch. The reply is spoken.
