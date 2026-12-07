@@ -17,8 +17,8 @@ pick once input is steady again.
 
 **Web prototype:** https://quicktalk-glasses.vercel.app
 
-It asks for a passcode, which is shared separately. You play Luke: the page shows his glasses
-display and a d-pad that stands in for the wrist band.
+It asks for a passcode, which is shared separately. You play Luke: the page shows the room and the person in front of him through his glasses, with the
+display in the right lens and a d-pad that stands in for the wrist band.
 
 1. Press **Start**. Sally speaks; four replies written by Claude appear on the glasses.
 2. Press an arrow key to highlight a reply, then Enter to pinch. The reply is spoken and the

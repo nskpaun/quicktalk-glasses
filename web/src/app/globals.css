@@ -171,7 +171,7 @@ label {
 /* Page layout: one column on a phone, three on a wide screen. */
 
 .app {
-  max-width: 1320px;
+  max-width: 1560px;
   margin: 0 auto;
   padding: 0.9rem;
 }
@@ -209,7 +209,7 @@ label {
 
 @media (min-width: 1040px) {
   .layout {
-    grid-template-columns: minmax(380px, 540px) 250px;
+    grid-template-columns: auto minmax(480px, 1000px) 250px;
     justify-content: center;
     align-items: start;
   }
@@ -868,4 +868,246 @@ details.persona summary {
   outline: 1px solid var(--hold);
   outline-offset: 6px;
   border-radius: 10px;
+}
+
+/* About column */
+
+.about {
+  position: relative;
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.about h2 {
+  font-size: 0.95rem;
+  margin: 0.9rem 0 0.25rem;
+}
+
+.about h2:first-child {
+  margin-top: 0;
+}
+
+.about p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.about-body {
+  padding-right: 1.6rem;
+}
+
+.about-toggle {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.about-closed {
+  padding: 0.5rem;
+}
+
+.about-closed .about-toggle {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.about-toggle-label {
+  font-size: 0.85rem;
+}
+
+@media (min-width: 1040px) {
+  .about {
+    width: 250px;
+  }
+
+  .about-closed {
+    width: auto;
+  }
+
+  .about-closed .about-toggle {
+    flex-direction: column;
+  }
+
+  .about-closed .about-toggle-label {
+    writing-mode: vertical-rl;
+  }
+}
+
+/* The wearer's view: the room through the glasses, with the display in the right lens */
+
+.view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #07090a;
+}
+
+.view-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.person-wrap {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms ease;
+}
+
+.person-present {
+  opacity: 1;
+  transform: none;
+}
+
+.person {
+  animation: sway 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.2s infinite;
+}
+
+.mouth-open {
+  display: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.person-talking .mouth-rest {
+  display: none;
+}
+
+.person-talking .mouth-open {
+  display: block;
+  animation: talk 420ms ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  50% {
+    transform: rotate(0.6deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes talk {
+  from {
+    transform: scale(0.7, 0.25);
+  }
+  to {
+    transform: scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person,
+  .eyes,
+  .person-talking .mouth-open {
+    animation: none;
+  }
+}
+
+/* The display floats in the right lens. Sizes follow the display's own width. */
+
+.view-display {
+  position: absolute;
+  left: 53.5%;
+  top: 19%;
+  width: 37%;
+  container-type: inline-size;
+}
+
+.view .hud {
+  width: 100%;
+  padding: 4.5cqw;
+  gap: 2cqw;
+  border: 0;
+  border-radius: 6cqw;
+  background: rgba(6, 9, 11, 0.3);
+  backdrop-filter: blur(2px);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+.view .hud-top {
+  font-size: 2.9cqw;
+}
+
+.view .hud-dot {
+  width: 2cqw;
+  height: 2cqw;
+}
+
+.view .hud-slots {
+  gap: 2cqw;
+}
+
+.view .slot {
+  gap: 2cqw;
+  padding: 1.6cqw 2.4cqw;
+  border-radius: 3.6cqw;
+  font-size: 3.7cqw;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.view .slot-active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.view .hud-big {
+  font-size: 6cqw;
+}
+
+.view .hud-speaking-emoji {
+  font-size: 11cqw;
+}
+
+.view .hud-hint,
+.view .hud-heard {
+  font-size: 3.2cqw;
+}
+
+.view .hud-ring {
+  width: 13cqw;
+  height: 13cqw;
+}
+
+.view .hud-wait {
+  width: 34cqw;
+}
+
+@media (max-width: 700px) {
+  /* On a phone the lens is too small to read: let the display cover most of the view. */
+  .view {
+    aspect-ratio: 4 / 5;
+  }
+
+  .view-display {
+    left: 14%;
+    top: 30%;
+    width: 72%;
+  }
 }

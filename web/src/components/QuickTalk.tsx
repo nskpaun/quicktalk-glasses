@@ -5,10 +5,12 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { lock } from "@/lib/client/api";
 import { Session } from "@/lib/client/session";
 
+import { About } from "./About";
 import { Controls } from "./Controls";
+import { GlassesView } from "./GlassesView";
 import { GuardPanel } from "./GuardPanel";
 import { Hud, statusLabel } from "./Hud";
-import { Scene } from "./Scene";
+import { SceneBar, useScene } from "./Scene";
 import { Unlock } from "./Unlock";
 
 const SWIPE_KEYS: Record<string, "up" | "right" | "down" | "left"> = {
@@ -28,6 +30,7 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const [unlocked, setUnlocked] = useState(initialUnlocked);
   const show = unlocked && !state.locked;
+  const scene = useScene(session, state);
 
   useEffect(() => {
     session.loadPersona();
@@ -90,9 +93,12 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
       </header>
 
       <main className="layout">
+        <About />
         <div className="col col-wearer" aria-label="Wearer: glasses display and input">
-          <Hud state={state} />
-          <Scene session={session} state={state} />
+          <GlassesView partner={scene.speaker} present={scene.stage !== "idle"} talking={scene.stage === "partner"}>
+            <Hud state={state} />
+          </GlassesView>
+          <SceneBar scene={scene} state={state} />
           {state.error && (
             <p className="problem banner" role="alert">
               {state.error}{" "}

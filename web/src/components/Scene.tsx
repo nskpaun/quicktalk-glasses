@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Session, SessionState } from "@/lib/client/session";
 
-type Line = { speaker: string; text: string; pitch: number };
+import type { Partner } from "./GlassesView";
+
+type Line = { speaker: Partner; text: string; pitch: number };
 
 /** The scripted partner lines. The replies and the intent guard are not scripted. */
 const SCRIPT: Line[] = [
@@ -25,14 +27,16 @@ function fidgetMeanMs(): number {
   return Number.isFinite(seconds) && seconds >= 2 ? seconds * 1000 : DEFAULT_FIDGET_MEAN_MS;
 }
 
-type Stage = "idle" | "partner" | "wearer" | "ended";
+export type Stage = "idle" | "partner" | "wearer" | "ended";
+
+export type SceneState = { stage: Stage; speaker: Partner; start: () => void };
 
 /**
  * Runs the scene from the wearer's side: the partner speaks a line aloud, the wearer
  * answers on the glasses, and the next line follows. While replies are on the glasses,
  * a fidget can start on its own at any moment.
  */
-export function Scene({ session, state }: { session: Session; state: SessionState }) {
+export function useScene(session: Session, state: SessionState): SceneState {
   const [stage, setStage] = useState<Stage>("idle");
   const [index, setIndex] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -105,7 +109,12 @@ export function Scene({ session, state }: { session: Session; state: SessionStat
     partnerSays(0);
   };
 
-  const line = SCRIPT[index];
+  return { stage, speaker: SCRIPT[Math.min(index, SCRIPT.length - 1)]!.speaker, start };
+}
+
+/** Under the view: the Start button, and who the wearer is talking to. */
+export function SceneBar({ scene, state }: { scene: SceneState; state: SessionState }) {
+  const { stage, speaker, start } = scene;
   return (
     <div className="scene">
       {stage === "idle" && (
@@ -113,15 +122,15 @@ export function Scene({ session, state }: { session: Session; state: SessionStat
           Start
         </button>
       )}
-      {stage === "partner" && line && (
+      {stage === "partner" && (
         <p className="scene-line">
-          <span className="who">{line.speaker}</span> is speaking
+          <span className="who">{speaker}</span> is speaking
         </p>
       )}
-      {stage === "wearer" && line && state.fidgeting && <p className="scene-line scene-fidget">Your hand is fidgeting</p>}
-      {stage === "wearer" && line && !state.fidgeting && (
+      {stage === "wearer" && state.fidgeting && <p className="scene-line scene-fidget">Your hand is fidgeting</p>}
+      {stage === "wearer" && !state.fidgeting && (
         <p className="scene-line muted">
-          <span className="who">{line.speaker}</span> is waiting for your reply
+          <span className="who">{speaker}</span> is waiting for your reply
         </p>
       )}
       {stage === "ended" && (
