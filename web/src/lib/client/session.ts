@@ -65,6 +65,8 @@ export type SessionState = {
   /** Changes every time the hold's quiet timer restarts. */
   holdTick: number;
   fidgeting: boolean;
+  /** The most recent gesture, for showing input on screen. `n` counts gestures. */
+  lastGesture: { n: number; type: GestureType; direction: GestureDirection | null } | null;
   /** The server answered 401; the passcode screen should be shown. */
   locked: boolean;
 };
@@ -87,6 +89,7 @@ export class Session {
     guard: null,
     holdTick: 0,
     fidgeting: false,
+    lastGesture: null,
     locked: false,
   };
 
@@ -228,6 +231,7 @@ export class Session {
     const now = performance.now();
     this.trace.push({ at: now, type, direction });
     while (this.trace.length > 0 && now - this.trace[0]!.at > 2 * WINDOW_MS) this.trace.shift();
+    this.set({ lastGesture: { n: (this.state.lastGesture?.n ?? 0) + 1, type, direction } });
 
     const state = this.state;
     switch (state.phase) {
@@ -399,6 +403,25 @@ export class Session {
   }
 
   // --- misc ------------------------------------------------------------------
+
+  /** Forget the conversation and go back to waiting for the partner. */
+  reset(): void {
+    this.dispose();
+    this.trace = [];
+    this.traceStart = 0;
+    this.offered = [];
+    this.set({
+      phase: "listening",
+      history: [],
+      heard: null,
+      replies: NO_REPLIES,
+      streaming: false,
+      highlighted: null,
+      speaking: null,
+      error: null,
+      guard: null,
+    });
+  }
 
   dismissError(): void {
     this.set({ error: null });

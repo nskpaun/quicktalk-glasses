@@ -8,7 +8,7 @@ import { Session } from "@/lib/client/session";
 import { Controls } from "./Controls";
 import { GuardPanel } from "./GuardPanel";
 import { Hud, statusLabel } from "./Hud";
-import { Listener } from "./Listener";
+import { Scene } from "./Scene";
 import { Unlock } from "./Unlock";
 
 const SWIPE_KEYS: Record<string, "up" | "right" | "down" | "left"> = {
@@ -51,8 +51,6 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
         session.gesture("back");
       } else if (event.key === "m" || event.key === "M") {
         session.gesture("turn", "cw");
-      } else if (event.key === "f" || event.key === "F") {
-        session.fidget();
       } else {
         return;
       }
@@ -78,7 +76,7 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
       <header className="app-header">
         <div>
           <h1>QuickTalk Glasses</h1>
-          <p className="muted small">Prototype. Speak to the wearer, pick a reply on the glasses, and it is said aloud.</p>
+          <p className="muted small">Prototype. You are Luke. Someone speaks to you, you pick a reply on the glasses, and it is said aloud.</p>
         </div>
         <button
           type="button"
@@ -94,7 +92,7 @@ export function QuickTalk({ initialUnlocked }: { initialUnlocked: boolean }) {
       <main className="layout">
         <div className="col col-wearer" aria-label="Wearer: glasses display and input">
           <Hud state={state} />
-          <Listener session={session} state={state} />
+          <Scene session={session} state={state} />
           {state.error && (
             <p className="problem banner" role="alert">
               {state.error}{" "}

@@ -825,3 +825,47 @@ details.persona summary {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* Scene: start button and who is speaking */
+
+.scene {
+  min-height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.scene-start {
+  min-width: 9rem;
+  font-size: 1rem;
+  padding: 0.6rem 1.4rem;
+}
+
+.scene-line {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.scene-line .who {
+  font-weight: 650;
+}
+
+.scene-fidget {
+  color: var(--hold);
+  font-weight: 600;
+}
+
+/* A gesture lights its button, from the wearer or from a fidget */
+
+.controls button.lit {
+  background: var(--text);
+  color: var(--bg, #000);
+  border-color: var(--text);
+}
+
+.controls-fidgeting .dpad {
+  outline: 1px solid var(--hold);
+  outline-offset: 6px;
+  border-radius: 10px;
+}

@@ -17,14 +17,19 @@ pick once input is steady again.
 
 **Web prototype:** https://quicktalk-glasses.vercel.app
 
-It asks for a passcode, which is shared separately. The page listens through your
-microphone as soon as it opens (Chrome or Safari) and shows a simulated glasses display.
+It asks for a passcode, which is shared separately. You play Luke: the page shows his glasses
+display and a d-pad that stands in for the wrist band.
 
-1. Allow the microphone, then say "Hi Luke, how are you?". Four replies appear on the glasses.
-2. Press an arrow key to highlight a reply, then Enter to pinch. The reply is spoken.
-3. Say "Why do you want this job?", then press **Fidget**. The pick is held and nothing is spoken.
-   "What the guard saw" shows the gesture trace and the reason.
-4. Wait a moment, then make one steady pick. It is spoken.
+1. Press **Start**. Sally speaks; four replies written by Claude appear on the glasses.
+2. Press an arrow key to highlight a reply, then Enter to pinch. The reply is spoken and the
+   next line of the scene follows (Sally first, then a job interviewer).
+3. While replies are showing, your hand may start to fidget on its own: the d-pad buttons light
+   up at random and the highlight jumps around. If a pinch lands during it, the pick is held
+   and nothing is spoken. "What the guard saw" shows the reason.
+4. When it settles, make one steady pick. It is spoken.
+
+Fidgets arrive at random, 30 seconds apart on average. Add `?fidget=8` to the address to make
+them come every 8 seconds on average.
 
 **iPhone app:** see [ios/README.md](ios/README.md). It runs in the iOS Simulator with
 simulated glasses, or on a phone paired with Meta Ray-Ban Display glasses in Developer Mode.
