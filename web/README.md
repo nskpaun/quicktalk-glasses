@@ -29,7 +29,8 @@ npm run build && npm start
 | `QUICKTALK_PASSCODE` | Passcode for the web page and the Bearer token for the iPhone app. Unset means every request is refused. |
 | `QUICKTALK_SESSION_SECRET` | Signs the session cookie. Unset means no cookie is issued or accepted. |
 | `QUICKTALK_DAILY_TOKEN_CAP` | Daily token budget, counted from `response.usage`. Default 2000000. |
-| `QUICKTALK_MODEL` | Model id for both endpoints. Default `claude-opus-5-5`. |
+| `QUICKTALK_REPLIES_MODEL` | Model id for the four replies, where speed matters most. Default `claude-haiku-5-5`, with thinking off. |
+| `QUICKTALK_MODEL` | Model id for the intent guard. Default `claude-opus-5-5`. |
 | `QUICKTALK_MOCK` | `1` returns canned replies and rule-based guard decisions without calling Claude. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST for the rate limit, the passcode lockout and the daily budget. Without them counters are kept in memory, per server instance, and reset on restart. |
 | `QUICKTALK_ALLOW_MEMORY_LIMITS` | Only matters on Vercel without the Upstash variables. See below. |

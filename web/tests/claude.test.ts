@@ -60,6 +60,7 @@ let createSpy: MockInstance<AnyFn>;
 beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = "test-key-not-real";
   delete process.env.QUICKTALK_MODEL;
+  delete process.env.QUICKTALK_REPLIES_MODEL;
   streamSpy = vi.spyOn(Messages.prototype, "stream") as unknown as MockInstance<AnyFn>;
   createSpy = vi.spyOn(Messages.prototype, "create") as unknown as MockInstance<AnyFn>;
 });
@@ -89,15 +90,15 @@ describe("streamReplies", () => {
     expect(result.tokens).toBe(100 + 40 + 700);
   });
 
-  it("sends the request shape claude-opus-5-5 accepts", async () => {
+  it("sends the request shape claude-haiku-5-5 accepts for replies", async () => {
     await runReplies(fakeStream([start, text("👍 | Yes.\n"), delta("end_turn", 5)], "end_turn"));
     const [params, options] = streamSpy.mock.calls[0] as unknown as [Record<string, unknown>, Record<string, unknown>];
-    expect(params.model).toBe("claude-opus-5-5");
+    expect(params.model).toBe("claude-haiku-5-5");
     expect(params.output_config).toEqual({ effort: "low" });
-    expect(params.betas).toEqual(["server-side-fallback-2026-07-01"]);
-    expect(params.fallbacks).toBe("default");
+    // Thinking is off for speed, and Haiku has no server-side refusal fallback or fast mode.
+    expect(params.thinking).toEqual({ type: "disabled" });
     expect(params.max_tokens).toBeLessThanOrEqual(2000);
-    for (const banned of ["temperature", "top_p", "top_k", "thinking", "tool_choice"]) expect(params).not.toHaveProperty(banned);
+    for (const banned of ["temperature", "top_p", "top_k", "tool_choice", "betas", "fallbacks", "speed"]) expect(params).not.toHaveProperty(banned);
 
     // Stable instructions and persona are cached system blocks; the turn is one user message.
     const system = params.system as { text: string; cache_control?: unknown }[];
@@ -112,8 +113,8 @@ describe("streamReplies", () => {
     expect(options.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it("reads the model id from QUICKTALK_MODEL", async () => {
-    process.env.QUICKTALK_MODEL = "some-other-model";
+  it("reads the replies model id from QUICKTALK_REPLIES_MODEL", async () => {
+    process.env.QUICKTALK_REPLIES_MODEL = "some-other-model";
     await runReplies(fakeStream([start, text("👍 | Yes.\n"), delta("end_turn", 5)], "end_turn"));
     expect((streamSpy.mock.calls[0]![0] as { model: string }).model).toBe("some-other-model");
   });

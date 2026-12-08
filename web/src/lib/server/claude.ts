@@ -4,6 +4,8 @@
 // be enabled: if the model's safety classifiers decline a request, the API re-runs
 // it on Anthropic's recommended fallback model inside the same call.
 //
+// Replies run on claude-haiku-5-5 with thinking off, for speed; the intent guard
+// runs on claude-opus-5-5.
 // Notes for claude-opus-5-5: thinking is always on and counts toward max_tokens, so
 // the limits below leave room for it; effort is set explicitly to "low"; sampling
 // parameters, thinking overrides, forced tool choice and assistant prefill are not
@@ -26,12 +28,29 @@ const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 const REPLIES_MAX_TOKENS = 1500;
 const INTENT_MAX_TOKENS = 1200;
 
+export const DEFAULT_REPLIES_MODEL = "claude-haiku-5-5";
+
+/** The model that writes replies. The intent guard uses `modelId()`. */
+export function repliesModelId(): string {
+  return process.env.QUICKTALK_REPLIES_MODEL || DEFAULT_REPLIES_MODEL;
+}
+
 /**
- * Replies are what the wearer waits on, so they run in fast mode: the same model at a higher
- * output speed and a higher price. Set QUICKTALK_SPEED=standard to turn it off.
+ * Replies are what the wearer waits on, so the request is set up for the shortest wait
+ * the chosen model allows.
+ * - Haiku: thinking off (it accepts that at low effort). It has no server-side refusal
+ *   fallback, so none is requested; a refusal is reported like any other failed call.
+ * - Opus: thinking cannot be turned off, so fast mode instead, with the refusal fallback.
+ *   Set QUICKTALK_SPEED=standard to turn fast mode off.
+ * - Anything else: the model's defaults at low effort, with the refusal fallback.
  */
-function repliesSpeed(): { speed?: "fast" } {
-  return process.env.QUICKTALK_SPEED === "standard" ? {} : { speed: "fast" };
+function repliesOptions(model: string) {
+  if (model.startsWith("claude-haiku")) return { thinking: { type: "disabled" as const } };
+  const fallback = { betas: [FALLBACK_BETA], fallbacks: "default" as const };
+  if (model.startsWith("claude-opus") && process.env.QUICKTALK_SPEED !== "standard") {
+    return { ...fallback, speed: "fast" as const };
+  }
+  return fallback;
 }
 
 export function modelId(): string {
@@ -216,11 +235,9 @@ export async function streamReplies(
   try {
     const stream = getClient().beta.messages.stream(
       {
-        model: modelId(),
+        model: repliesModelId(),
         max_tokens: REPLIES_MAX_TOKENS,
-        ...repliesSpeed(),
-        betas: [FALLBACK_BETA],
-        fallbacks: "default",
+        ...repliesOptions(repliesModelId()),
         output_config: { effort: "low" },
         system: [
           // Fixed instructions first, then the wearer profile, which is stable for a
