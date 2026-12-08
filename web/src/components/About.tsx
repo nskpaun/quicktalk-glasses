@@ -25,6 +25,13 @@ export function About() {
           <p>
             Now and then your hand moves on its own. If that picks a reply, QuickTalk holds it and says nothing.
           </p>
+          <h2>Demo video</h2>
+          <p>
+            <a href="/quicktalk-demo.mp4" target="_blank" rel="noreferrer">
+              Watch the demo video
+            </a>{" "}
+            (1.5 minutes).
+          </p>
         </div>
       )}
     </aside>

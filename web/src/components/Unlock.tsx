@@ -31,6 +31,9 @@ export function Unlock({ onUnlocked }: { onUnlocked: () => void }) {
       <form className="unlock-card" onSubmit={submit}>
         <h1>QuickTalk Glasses</h1>
         <p className="muted">Prototype. Enter the passcode to continue.</p>
+        <p className="muted">
+          No passcode? <a href="/quicktalk-demo.mp4">Watch the demo video</a> (1.5 minutes).
+        </p>
         <label htmlFor="passcode">Passcode</label>
         <input
           id="passcode"

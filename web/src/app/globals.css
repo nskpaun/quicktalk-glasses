@@ -1111,3 +1111,12 @@ details.persona summary {
     width: 72%;
   }
 }
+
+/* Links */
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--text);
+}

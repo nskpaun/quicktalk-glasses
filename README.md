@@ -13,6 +13,10 @@ look unintended (fidgeting, overstimulation, a burst of contradictory input), Qu
 not speak for the wearer. It shows a calm hold screen, keeps the replies, and accepts a new
 pick once input is steady again.
 
+## Demo video
+
+[Watch the demo video](https://quicktalk-glasses.vercel.app/quicktalk-demo.mp4) (1.5 minutes).
+
 ## Try it
 
 **Web prototype:** https://quicktalk-glasses.vercel.app
