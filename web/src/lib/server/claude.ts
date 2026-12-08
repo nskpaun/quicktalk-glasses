@@ -26,6 +26,14 @@ const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 const REPLIES_MAX_TOKENS = 1500;
 const INTENT_MAX_TOKENS = 1200;
 
+/**
+ * Replies are what the wearer waits on, so they run in fast mode: the same model at a higher
+ * output speed and a higher price. Set QUICKTALK_SPEED=standard to turn it off.
+ */
+function repliesSpeed(): { speed?: "fast" } {
+  return process.env.QUICKTALK_SPEED === "standard" ? {} : { speed: "fast" };
+}
+
 export function modelId(): string {
   return process.env.QUICKTALK_MODEL || DEFAULT_MODEL;
 }
@@ -210,6 +218,7 @@ export async function streamReplies(
       {
         model: modelId(),
         max_tokens: REPLIES_MAX_TOKENS,
+        ...repliesSpeed(),
         betas: [FALLBACK_BETA],
         fallbacks: "default",
         output_config: { effort: "low" },

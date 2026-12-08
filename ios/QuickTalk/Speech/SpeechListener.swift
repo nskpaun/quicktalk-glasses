@@ -81,8 +81,14 @@ final class SpeechListener: PartnerListener {
         }
     }
 
+    /// How long the partner's words must stop changing before the sentence counts as finished.
+    private static let endOfSpeechPause: Duration = .milliseconds(700)
+    private var pauseTask: Task<Void, Never>?
+
     private func end() {
         run += 1
+        pauseTask?.cancel()
+        pauseTask = nil
         task?.cancel()
         task = nil
         request?.endAudio()
@@ -96,7 +102,22 @@ final class SpeechListener: PartnerListener {
         switch update {
         case .heard(let text, let isFinal):
             worked()
-            if isFinal { onFinal(text) } else { onPartial(text) }
+            pauseTask?.cancel()
+            if isFinal {
+                onFinal(text)
+            } else {
+                onPartial(text)
+                // The recognizer takes a second or two of silence, sometimes more, to call
+                // a sentence final. Do not wait for it: when the words stop changing for a
+                // short pause, treat the sentence as finished and start a fresh run.
+                pauseTask = Task { [weak self] in
+                    try? await Task.sleep(for: Self.endOfSpeechPause)
+                    guard let self, !Task.isCancelled, run == self.run, self.wanted else { return }
+                    self.end()
+                    self.onFinal(text)
+                    self.restart(after: .milliseconds(200))
+                }
+            }
         case .ended(let failed):
             // Recognition stops by itself after a while, and when nobody has
             // spoken. Start a fresh run.
